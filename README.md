@@ -11,6 +11,43 @@ VeriSkill is a blockchain credentialing protocol for self-taught developers in S
 
 ---
 
+## Features
+
+- **Six-layer verification.** A skill claim moves from self-declaration (Layer 1) through certificate link, automated GitHub scan, peer review, community review and expert review (Layer 6). Each layer raises a trust score from 0 to 100%.
+- **Direct verification links.** Developers submit links from known providers (Coursera, edX, POK) that the backend checks at the source. No certificate files are uploaded, so there is no image to forge.
+- **Automated GitHub scanning.** A background worker scans a repository, matches its languages to the claimed skill and scores repository health (README, licence, tests, CI, recent activity).
+- **Peer and expert review.** Reviewers must meet eligibility rules and give a rubric-based decision. Reviews are partly blinded, duplicate or very fast reviews are flagged, and approvals must come from different network clusters. See [`docs/PEER_REVIEW_INTEGRITY.md`](docs/PEER_REVIEW_INTEGRITY.md).
+- **Soulbound credentials.** From Layer 4 a credential is minted as a non-transferable ERC-721 token on Ethereum Sepolia and mirrored as an Ethereum Attestation Service (EAS) attestation.
+- **Gas-optimised storage.** Packing credential fields into three storage slots cuts gas per mint by 27.2% compared with a naive ERC-721 (see section 6).
+- **Recruiter tools.** A mobile app scans a candidate's QR code and shows the trust score, layer and evidence. A public verification endpoint and a batch API with an API key let recruiting software check credentials automatically (see section 7).
+- **Roles and audit trail.** Role-based access for developers, peer verifiers, expert verifiers, recruiters and administrators, plus an audit log of administrator and system actions.
+
+## Architecture
+
+VeriSkill has four tiers:
+
+| Tier | Components |
+| ---- | ---------- |
+| Client | Developer web app (Vite, React, TypeScript, on Vercel), recruiter mobile app (Expo React Native), the developer's own wallet |
+| Application | Node.js and Express REST API with BullMQ workers (on Render). Services: GitHub scanner, URL verification, peer and expert review, credential, blockchain and trust score |
+| Data | PostgreSQL (through Sequelize), Redis for the BullMQ job queues, `node-cron` schedules for the monthly link check and the quarterly repository rescan |
+| Blockchain | `VeriSkillCredential` contract and the Ethereum Attestation Service on Ethereum Sepolia |
+
+Trust scores are computed off-chain in real time. The contract stores only the verification layer and a hash of the evidence, and is updated only when the layer changes. Slow work, such as checking a link or scanning a repository, is placed on a Redis queue so the user gets an immediate response while a worker finishes the job. The full folder layout is in section 13, and the stack in section 14.
+
+| Layer | Gate to enter | Trust score |
+| ----- | ------------- | ----------- |
+| 1. Self-declaration | Credential created | 0-10% |
+| 2. Direct link submitted | At least one valid evidence link | 20-40% |
+| 3. GitHub repository scanned | Completed scan whose languages match the claimed skill | 40-60% |
+| 4. Peer verified (1-2 peers) | At least one weighted peer approval | 60-80% |
+| 5. Community verified (3+ peers) | At least three weighted peer approvals | 80-90% |
+| 6. Expert verified | Expert review with confidence of 3 or more out of 5 | 90-100% |
+
+A credential can be minted from Layer 4 upwards.
+
+---
+
 ## 1. Quick review path for moderators (≈10 minutes, no Sepolia, no wallet)
 
 If you want to confirm the project works without running the full stack, do this. It does not need PostgreSQL, Redis, or a wallet — every secret-dependent test mocks its own environment.
@@ -459,3 +496,27 @@ VeriSkill/
 ## 15. Author
 
 Akhigbe Simeon Olukayode, African Leadership University. Supervised by Thadee Gatera.
+
+## 16. License
+
+MIT License
+
+Copyright (c) 2026 Akhigbe Simeon Olukayode
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
