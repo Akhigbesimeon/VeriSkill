@@ -63,12 +63,56 @@ Measured on the production contract. Non-revoke ops are a single storage read pl
 
 Each non-revoke op is a single SLOAD + single SSTORE on slot 0 of the `Credential` struct.
 
+### D. Expanded six-contract comparison
+
+Following panel feedback that the original benchmark used only two contracts and one kind of transaction, a second benchmark (`benchmark/GasBenchmarkExpanded.test.ts`) widens the measurement to six contracts and six scenarios. All six contracts store the same six fields per token; only the storage shape differs.
+
+| Contract | Storage shape | Warm mint (3rd, fresh deploy) | vs. `ReferenceERC721` |
+|---|---|---:|---:|
+| `ReferenceERC721` | 6 separate full-width mappings | 170,439 | baseline |
+| `OZStructERC721` | one struct of full-width fields | 170,397 | -42 gas (-0.02%) |
+| `BytesBlobERC721` | one `abi.encode`'d `bytes` per token | 193,334 | +22,895 gas (+13.43%) |
+| `PoorOrderPackedERC721` | narrow types, packer-hostile order (5 slots) | 148,412 | -22,027 gas (-12.92%) |
+| `PackedERC721` | narrow types, well-ordered (3 slots) | 124,079 | **-46,360 gas (-27.20%)** |
+| `VeriSkillCredential` | packed layout + EAS attestation | 412,965 | +242,526 gas (+142.29%) |
+
+Headline takeaways:
+
+- A struct alone buys you nothing (`OZStructERC721` is within 42 gas of the naive reference). Packing only pays when the struct fields fit into shared slots.
+- Just using narrow types is also not enough: the `PoorOrderPackedERC721` has the same types as the production contract but declares them in an order that keeps each small field next to a 32-byte field, so the Solidity packer cannot share slots. It saves 22,027 gas vs naive — only 47.5% of the saving the well-ordered layout achieves.
+- Serialising into a `bytes` blob (`BytesBlobERC721`) is strictly worse than the naive baseline, because a `bytes` mapping pays for a length slot plus one SSTORE per 32-byte chunk of payload.
+
+Batch costs (fresh deploy per batch, mean gas per mint):
+
+| Contract | batch_1 | batch_10 | batch_50 |
+|---|---:|---:|---:|
+| `ReferenceERC721` | 187,539 | 172,146 | 170,779 |
+| `OZStructERC721` | 187,509 | 172,116 | 170,747 |
+| `BytesBlobERC721` | 210,446 | 195,054 | 193,684 |
+| `PoorOrderPackedERC721` | 165,512 | 150,119 | 148,750 |
+| `PackedERC721` | 141,179 | 125,784 | 124,417 |
+| `VeriSkillCredential` | 430,077 | 414,683 | 413,316 |
+
+Cold-wallet surcharge (mint to a brand-new address vs. an address that already holds a token on the same contract): a flat **+17,100 gas** for every one of the six contracts, because the first write to the recipient's `_balances[to]` slot is a cold SSTORE from zero.
+
+Failing calls on the production contract (automine disabled, explicit `gasLimit`, receipt read after `evm_mine`):
+
+| Failing call | Gas spent before revert |
+|---|---:|
+| Unauthorised mint (caller without `ISSUER_ROLE`) | 25,173 |
+| `transferFrom` of a soulbound token | 24,565 |
+
 ### Reproducibility
 
+```bash
 cd packages/contracts
-npm hardhat test test/GasBenchmark.test.ts
+npm test                  # 12 tests, includes original 3 benchmark it-blocks
+npm run bench             # original benchmark + expanded six-contract benchmark
+npm run bench:expanded    # only the expanded six-contract benchmark
+cat gas-results-expanded.json   # machine-readable, written by the expanded run
+```
 
-The three tables above are produced by three `it(...)` blocks in `test/GasBenchmark.test.ts`. Baseline contracts: `contracts/ReferenceERC721.sol` (naive, 6 slots) and `contracts/PackedERC721.sol` (optimized, 3 slots). Production contract: `contracts/VeriSkillCredential.sol`.
+The tables above come from six `it(...)` blocks in `benchmark/GasBenchmarkExpanded.test.ts`. The three new benchmark-only contracts live alongside the existing ones in `packages/contracts/contracts/` and are labelled "NOT used in production. Local benchmark only." in their NatSpec. The original two-contract tables (sections A–C above) are produced by `test/GasBenchmark.test.ts`; both suites use the same Hardhat configuration (Solidity 0.8.29, `viaIR` on, optimizer runs 10,000, EVM target Cancun).
 
  #### Storage layout: the actual difference
 

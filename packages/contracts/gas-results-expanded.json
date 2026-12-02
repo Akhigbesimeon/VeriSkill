@@ -1,0 +1,212 @@
+{
+  "firstVsSteady": {
+    "ReferenceERC721": {
+      "first": "187539",
+      "steady": "170439",
+      "delta": "17100"
+    },
+    "OZStructERC721": {
+      "first": "187509",
+      "steady": "170409",
+      "delta": "17100"
+    },
+    "BytesBlobERC721": {
+      "first": "210446",
+      "steady": "193322",
+      "delta": "17124"
+    },
+    "PoorOrderPackedERC721": {
+      "first": "165512",
+      "steady": "148412",
+      "delta": "17100"
+    },
+    "PackedERC721": {
+      "first": "141179",
+      "steady": "124079",
+      "delta": "17100"
+    },
+    "VeriSkillCredential": {
+      "first": "430077",
+      "steady": "412977",
+      "delta": "17100"
+    }
+  },
+  "batches": {
+    "ReferenceERC721": {
+      "batch_1": {
+        "total": "187539",
+        "mean": "187539"
+      },
+      "batch_10": {
+        "total": "1721466",
+        "mean": "172146"
+      },
+      "batch_50": {
+        "total": "8538954",
+        "mean": "170779"
+      }
+    },
+    "OZStructERC721": {
+      "batch_1": {
+        "total": "187509",
+        "mean": "187509"
+      },
+      "batch_10": {
+        "total": "1721166",
+        "mean": "172116"
+      },
+      "batch_50": {
+        "total": "8537394",
+        "mean": "170747"
+      }
+    },
+    "BytesBlobERC721": {
+      "batch_1": {
+        "total": "210446",
+        "mean": "210446"
+      },
+      "batch_10": {
+        "total": "1950548",
+        "mean": "195054"
+      },
+      "batch_50": {
+        "total": "9684244",
+        "mean": "193684"
+      }
+    },
+    "PoorOrderPackedERC721": {
+      "batch_1": {
+        "total": "165512",
+        "mean": "165512"
+      },
+      "batch_10": {
+        "total": "1501196",
+        "mean": "150119"
+      },
+      "batch_50": {
+        "total": "7437532",
+        "mean": "148750"
+      }
+    },
+    "PackedERC721": {
+      "batch_1": {
+        "total": "141179",
+        "mean": "141179"
+      },
+      "batch_10": {
+        "total": "1257842",
+        "mean": "125784"
+      },
+      "batch_50": {
+        "total": "6220882",
+        "mean": "124417"
+      }
+    },
+    "VeriSkillCredential": {
+      "batch_1": {
+        "total": "430077",
+        "mean": "430077"
+      },
+      "batch_10": {
+        "total": "4146834",
+        "mean": "414683"
+      },
+      "batch_50": {
+        "total": "20665806",
+        "mean": "413316"
+      }
+    }
+  },
+  "recipientWarmth": {
+    "ReferenceERC721": {
+      "toExisting": "170439",
+      "toNew": "187539",
+      "delta": "17100"
+    },
+    "OZStructERC721": {
+      "toExisting": "170409",
+      "toNew": "187509",
+      "delta": "17100"
+    },
+    "BytesBlobERC721": {
+      "toExisting": "193346",
+      "toNew": "210446",
+      "delta": "17100"
+    },
+    "PoorOrderPackedERC721": {
+      "toExisting": "148412",
+      "toNew": "165512",
+      "delta": "17100"
+    },
+    "PackedERC721": {
+      "toExisting": "124079",
+      "toNew": "141179",
+      "delta": "17100"
+    },
+    "VeriSkillCredential": {
+      "toExisting": "412977",
+      "toNew": "430077",
+      "delta": "17100"
+    }
+  },
+  "lifecycleVSC": {
+    "updateLayer": {
+      "gas": "39982"
+    },
+    "suspendCredential": {
+      "gas": "33357"
+    },
+    "unsuspendCredential": {
+      "gas": "33329"
+    },
+    "revokeCredential": {
+      "gas": "95335",
+      "note": "includes eas.revoke"
+    }
+  },
+  "failingVSC": {
+    "unauthorisedMint": {
+      "gas": "25173",
+      "status": 0
+    },
+    "soulboundTransfer": {
+      "gas": "24565",
+      "status": 0
+    }
+  },
+  "summaryVsReference": {
+    "baseline": "ReferenceERC721",
+    "rows": {
+      "ReferenceERC721": {
+        "steady": "170439",
+        "deltaVsRef": "+0",
+        "pctVsRef": "0.00%"
+      },
+      "OZStructERC721": {
+        "steady": "170397",
+        "deltaVsRef": "-42",
+        "pctVsRef": "-0.02%"
+      },
+      "BytesBlobERC721": {
+        "steady": "193334",
+        "deltaVsRef": "+22895",
+        "pctVsRef": "13.43%"
+      },
+      "PoorOrderPackedERC721": {
+        "steady": "148412",
+        "deltaVsRef": "-22027",
+        "pctVsRef": "-12.92%"
+      },
+      "PackedERC721": {
+        "steady": "124079",
+        "deltaVsRef": "-46360",
+        "pctVsRef": "-27.20%"
+      },
+      "VeriSkillCredential": {
+        "steady": "412965",
+        "deltaVsRef": "+242526",
+        "pctVsRef": "142.29%"
+      }
+    }
+  }
+}

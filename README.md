@@ -296,18 +296,18 @@ Six contracts store the same six fields per token:
 | Contract | Layout | Warm mint | vs. naive |
 | -------- | ------ | --------: | --------- |
 | `ReferenceERC721` | naive, one full-width slot per field (6 slots) | 170,439 | baseline |
-| `OZStructERC721` | plain OpenZeppelin ERC-721, one struct of full-width fields | 170,409 | -0.01 % (a struct alone saves nothing) |
-| `BytesBlobERC721` | all fields encoded into one `bytes` value | 193,346 | +13.43 % (length slot plus one write per word) |
+| `OZStructERC721` | plain OpenZeppelin ERC-721, one struct of full-width fields | 170,397 | -0.02 % (a struct alone saves nothing) |
+| `BytesBlobERC721` | all fields encoded into one `bytes` value | 193,334 | +13.43 % (length slot plus one write per word) |
 | `PoorOrderPackedERC721` | narrow types in a bad field order (5 slots) | 148,412 | -12.92 % |
 | `PackedERC721` | narrow types, well ordered (3 slots, no EAS) | 124,079 | **-27.20 %** |
-| `VeriSkillCredential` | packed layout + EAS attestation + access control | 412,977 | +142 % (EAS cost) |
+| `VeriSkillCredential` | packed layout + EAS attestation + access control | 412,965 | +142.29 % (EAS cost) |
 
 Further scenarios in the expanded benchmark (`benchmark/GasBenchmarkExpanded.test.ts`):
 
-- **First vs steady-state mint:** the first mint to a wallet costs about 17,100 gas more than later mints to the same wallet, for every contract, because the wallet's balance slot is written for the first time.
-- **Batches of 1, 10 and 50 sequential mints:** the mean per mint falls slightly as the batch grows (shared counters become warm), and the ranking of the six contracts does not change.
-- **Lifecycle (production contract):** `updateLayer` ≈ 40k gas, `suspend` / `unsuspend` ≈ 33k, `revoke` (includes `eas.revoke`) ≈ 95k.
-- **Failing calls (production contract):** an unauthorised mint costs about 25k gas and a transfer of a soulbound token about 24.6k gas before reverting.
+- **First vs steady-state mint:** the first mint to a wallet costs exactly 17,100 gas more than later mints to the same wallet, for every one of the six contracts, because the wallet's balance slot is written for the first time.
+- **Batches of 1, 10 and 50 sequential mints:** the mean per mint falls slightly as the batch grows (shared counters warm up); at batch size 50 the mean is 170,779 (Reference), 170,747 (OZStruct), 193,684 (BytesBlob), 148,750 (PoorOrder), 124,417 (Packed), 413,316 (VSC). Rankings do not change.
+- **Lifecycle (production contract):** `updateLayer` = 39,982 gas, `suspendCredential` = 33,357, `unsuspendCredential` = 33,329, `revokeCredential` = 95,335 (includes `eas.revoke`).
+- **Failing calls (production contract):** an unauthorised mint burns 25,173 gas before reverting and a transfer of a soulbound token burns 24,565 gas before reverting.
 
 See [`docs/GAS_BENCHMARK.md`](docs/GAS_BENCHMARK.md) for the plain-English write-up and raw output tables.
 
